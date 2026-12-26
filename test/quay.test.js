@@ -95,6 +95,23 @@ test("deploy → immutable version → preview serves it → promote → product
   assert.match((await req(`alpha.${SUFFIX}`, "GET", "/")).text, /v1/);
 });
 
+test("a directory without its trailing slash redirects to the page inside it", async () => {
+  const { version } = (await deploy("dirs", { "index.html": "home", "docs/index.html": "the docs", "empty/note.txt": "x" })).json();
+  const host = `${version}--dirs.${SUFFIX}`;
+  assert.match((await req(host, "GET", "/docs/")).text, /the docs/);
+
+  const r = await req(host, "GET", "/docs?q=1");
+  assert.equal(r.status, 301);
+  assert.equal(new URL(r.headers.location, `http://${host}/docs?q=1`).href, `http://${host}/docs/?q=1`);
+
+  // the redirect stays on this host, whatever the path looks like
+  const odd = await req(host, "GET", "//docs");
+  assert.equal(new URL(odd.headers.location, `http://${host}//docs`).host, host);
+
+  assert.equal((await req(host, "GET", "/empty")).status, 404); // a directory with no index.html
+  assert.equal((await req(host, "GET", "/nothing")).status, 404);
+});
+
 test("identical bytes are idempotent (content-addressed); new content → new version", async () => {
   const a = (await deploy("beta", { "index.html": "same" })).json();
   const b = (await deploy("beta", { "index.html": "same" })).json();

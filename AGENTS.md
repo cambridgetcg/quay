@@ -10,7 +10,7 @@
 
 ```sh
 npm start                                   # daemon → http://quay.localhost:7000 (binds 127.0.0.1)
-npm test                                    # 18 tests: auth, traversal, symlink, bomb, races, routing
+npm test                                    # auth, traversal, symlink, bomb, races, routing
 node bin/quay.js login --token <printed>    # the token prints once, on first daemon start
 node bin/quay.js deploy <dir> --project x   # → http://<version>--x.quay.localhost:7000
 node bin/quay.js promote x <version>        # → http://x.quay.localhost:7000
