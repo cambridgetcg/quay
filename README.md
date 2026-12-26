@@ -50,3 +50,7 @@ test/              auth, traversal, symlinks, immutability, routing
 **v0.2 — static sites, working end to end, post-review-hardened.** The reading room is its first tenant (`quay deploy`, `promote`, `prune`, `ls`). Retention GC, a `/healthz` endpoint, atomic writes, and a systemd-hardened installer are in.
 
 Honestly not yet built (named, not implied): running app processes (Node/other) behind the proxy, build steps (it serves pre-built dirs), `ETag`/`Range` support, multi-token rotation/revocation, streaming CLI upload for multi-GB builds, and log streaming. Like its sibling repos, this one keeps requesting adversarial review and revision — the daemon is small precisely so the review can be thorough, and the last round turned up a critical the tests now guard against.
+
+## Licence
+
+[MIT](LICENSE).
