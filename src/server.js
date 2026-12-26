@@ -85,16 +85,26 @@ async function serveDeploy(req, res, store, { project, version }) {
   if (version && !proj.deploys.some(d => d.version === version))
     return send(res, 404, "text/plain; charset=utf-8", "quay: no version '" + version + "'");
 
-  const file = await store.resolveFile(project, ver, req.url || "/");
-  if (!file) return send(res, 404, "text/html; charset=utf-8", notFoundPage(project));
+  const url = req.url || "/";
+  const found = await store.resolveFile(project, ver, url);
+  if (!found) return send(res, 404, "text/html; charset=utf-8", notFoundPage(project));
 
-  const st = await stat(file);
-  res.writeHead(200, {
-    "content-type": mimeFor(file),
-    "content-length": st.size,
+  const headers = {
     "cache-control": version ? "public, max-age=31536000, immutable" : "public, max-age=60",
     "x-quay-version": ver,
-  });
+  };
+  if (found.directory) {
+    // /docs → /docs/, so the page's own relative links resolve. "./" keeps the
+    // redirect on this host even when the path starts with "//".
+    const [path] = url.split("?");
+    const location = "./" + path.slice(path.lastIndexOf("/") + 1) + "/" + url.slice(path.length);
+    res.writeHead(301, { ...headers, location });
+    return res.end();
+  }
+
+  const { file } = found;
+  const st = await stat(file);
+  res.writeHead(200, { "content-type": mimeFor(file), "content-length": st.size, ...headers });
   if (req.method === "HEAD") return res.end();
   createReadStream(file).pipe(res);
 }
