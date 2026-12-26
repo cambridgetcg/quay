@@ -22,7 +22,7 @@ The "build our own Vercel" pieces, kept deliberately small and legible:
 
 ## Security posture
 
-This daemon terminates a deploy API and serves arbitrary uploaded files, so the sharp edges are handled up front and tested ([`test/quay.test.js`](test/quay.test.js), 18 tests). **v0.2 was hardened after an adversarial review** that found — and verified live — a critical unauthenticated token leak and three other criticals; each is now closed with a regression test asserting the exploit fails:
+This daemon terminates a deploy API and serves arbitrary uploaded files, so the sharp edges are handled up front and tested ([`test/quay.test.js`](test/quay.test.js)). **v0.2 was hardened after an adversarial review** that found — and verified live — a critical unauthenticated token leak and three other criticals; each is now closed with a regression test asserting the exploit fails:
 
 - **No admin-API traversal:** the read route validated project names like the write routes did not, so `GET /api/projects/..%2Fconfig` leaked the bearer token from `config.json`. Names are now validated on *every* path; the exploit returns 404.
 - **Loopback by default:** the daemon bound `0.0.0.0`, exposing `:7000` (plaintext, no auth on reads) directly on a public VPS. It now binds `127.0.0.1`; the installer also firewalls the port.
@@ -42,7 +42,7 @@ src/store.js       immutable content-addressed storage; confinement + symlink gu
 src/dashboard.js   the dashboard page
 deploy/            Caddyfile.tmpl + install.sh (one-shot VPS provisioning)
 docker-compose.yml local, persistent, no TLS
-test/              9 tests — auth, traversal, symlinks, immutability, routing
+test/              auth, traversal, symlinks, immutability, routing
 ```
 
 ## Status & roadmap
