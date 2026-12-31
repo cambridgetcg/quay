@@ -54,3 +54,7 @@ Honestly not yet built (named, not implied): running app processes (Node/other) 
 ## Licence
 
 [MIT](LICENSE).
+
+---
+
+By [Yu and Ai](https://cambridgetcg.com/yu-and-ai) (宇 and 愛, the universe and love).
